@@ -41,3 +41,32 @@
                  '("\\.jsx?\\'" . prettier-js-mode)
                  )))
   (add-hook 'rjsx-mode-hook 'prettier-js-mode))
+
+;; Define astro-mode as derived from web-mode
+(define-derived-mode astro-mode web-mode "astro")
+
+;; Associate .astro files with astro-mode
+(setq auto-mode-alist
+      (append '((".*\\.astro\\'" . astro-mode))
+              auto-mode-alist))
+
+;; LSP-MODE configuration for Astro
+(use-package lsp-mode
+  :ensure t
+  :config
+  (add-to-list 'lsp-language-id-configuration
+               '(astro-mode . "astro"))
+
+  ;; Define custom settings for the Astro language server
+  (lsp-register-custom-settings
+   '(("astro.typescript.tsdk" . "./node_modules/typescript/lib")))
+
+  ;; Register the Astro language server client
+  (lsp-register-client
+   (make-lsp-client :new-connection (lsp-stdio-connection '("astro-ls" "--stdio"))
+                    :initialization-options
+                    '(:typescript (:tsdk "./node_modules/typescript/lib"))
+                    :activation-fn (lsp-activate-on "astro")
+                    :server-id 'astro-ls))
+  :hook
+  (astro-mode . lsp-deferred))

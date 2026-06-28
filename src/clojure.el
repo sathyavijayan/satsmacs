@@ -82,53 +82,6 @@
         cider-format-code-options '(("indents" ((".*" (("inner" 0)))))))
   (cider-repl-toggle-pretty-printing))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;                                                                            ;;
-;;                   ----==| C L O J U R E   L S P |==----                    ;;
-;;                                                                            ;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(use-package lsp-mode
-  :hook ((clojure-mode . lsp)
-         (clojurec-mode . lsp)
-         (clojurescript-mode . lsp))
-  :config
-  (setq                                 ; recommended
-   gc-cons-threshold (* 1024 1024 1024)
-   read-process-output-max (* 1024 1024))
-
-  (setq                                 ; features
-   lsp-lens-enable t
-   lsp-lens-place-position 'end-of-line
-   lsp-semantic-tokens-enable t)
-
-  (setq                                 ; conflicting
-   cljr-add-ns-to-blank-clj-files nil
-   cider-eldoc-display-for-symbol-at-point nil)
-
-  (dolist (m '(clojure-mode
-               clojurec-mode
-               clojurescript-mode
-               clojurex-mode))
-    (add-to-list 'lsp-language-id-configuration `(,m . "clojure"))))
-
-(use-package lsp-ui
-  :commands lsp-ui-mode
-  :config
-  (setq lsp-ui-doc-enable   nil
-        ;; lsp-ui-doc-delay    0.2
-        lsp-ui-doc-position 'at-point
-        lsp-ui-doc-include-signature t
-
-        lsp-ui-peek-enable t
-
-        lsp-ui-sideline-show-code-actions nil
-
-        ;; Optimization for large files
-        lsp-file-watch-threshold 10000
-        lsp-log-io nil))
-
-(use-package lsp-ivy      :commands lsp-ivy-workspace-symbol)
-
 (use-package cider-eval-sexp-fu
   :defer t)
 
@@ -295,22 +248,51 @@
 ;; Hack for cider-popup eval inspired by
 ;; from: https://github.com/clojure-emacs/cider/issues/2580#issuecomment-606708789
 ;;
-(defun cider-popup-eval-handler (&optional buffer)
-  "Make a handler for printing evaluation results in popup BUFFER.
+(defun cider-popup-eval-handler (&optional buffer bounds source-buffer)
+  "Make a handler for printing evaluation results in popup BUFFER,
+BOUNDS representing the buffer bounds of the evaled input,
+and SOURCE-BUFFER the original buffer
+
 This is used by pretty-printing commands."
-  (nrepl-make-response-handler
-   (or buffer (current-buffer))
-   (lambda (buffer value)
-     (cider-emit-into-popup-buffer buffer (ansi-color-apply value) nil t))
-   (lambda (buffer out)
-     (cider-emit-into-popup-buffer buffer (ansi-color-apply (concat "\n" out)) nil t))
-   (lambda (buffer err)
-     (cider-emit-into-popup-buffer buffer (ansi-color-apply (concat "\n" err)) nil t))
-   nil
-   nil
-   nil
-   (lambda (buffer warning)
-     (cider-emit-into-popup-buffer buffer warning 'font-lock-warning-face t))))
+  ;; NOTE: cider-eval-register behavior is not implemented here for performance reasons.
+  ;; See https://github.com/clojure-emacs/cider/pull/3162
+  (let ((chosen-buffer (or buffer (current-buffer))))
+    (nrepl-make-response-handler
+     chosen-buffer
+     ;; value handler:
+     (lambda (buffer value)
+       (cider-emit-into-popup-buffer buffer (ansi-color-apply value) nil t))
+     ;; stdout handler:
+     (lambda (buffer out)
+       (cider-emit-into-popup-buffer buffer (ansi-color-apply out) nil t))
+     ;; stderr handler:
+     (lambda (buffer err)
+       (cider-emit-into-popup-buffer buffer (ansi-color-apply err) nil t)
+       (when (and source-buffer
+                  (listp bounds)) ;; if it's a list, it represents bounds, otherwise it's a string (code) and we can't display the overlay
+         (with-current-buffer source-buffer
+           (let* ((phase (cider--error-phase-of-last-exception buffer))
+                  (end (or (car-safe (cdr-safe bounds)) bounds))
+                  (end (when end
+                         (copy-marker end))))
+             (cider--maybe-display-error-as-overlay phase err end)))))
+     ;; done handler:
+     nil
+     ;; eval-error handler:
+     (lambda ()
+       (when (and (buffer-live-p chosen-buffer)
+                  (member (buffer-name chosen-buffer)
+                          cider-ancillary-buffers))
+         (with-selected-window (get-buffer-window chosen-buffer)
+           (cider-popup-buffer-quit-function t)))
+       ;; also call the default nrepl-err-handler, so that our custom behavior doesn't void the base behavior:
+       (when nrepl-err-handler
+         (funcall nrepl-err-handler)))
+     ;; content type handler:
+     nil
+     ;; truncated handler:
+     (lambda (buffer warning)
+       (cider-emit-into-popup-buffer buffer warning 'font-lock-warning-face t)))))
 
 ;; ------------------------------------------------------------
 ;; Clojure formatting

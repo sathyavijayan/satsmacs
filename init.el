@@ -98,12 +98,14 @@
 (load    "nano-org-wip.el")      ;; some beautification of org mode
 (load    "py.el")                ;; Nagin !
 (load    "llm.el")               ;; llm tools !
+(load    "rust.el")               ;; llm tools !
 ;; (load  "dev.el")            ;; common dev tools
 ;; (load  "dev-clojure.el")    ;; clojure settings
 ;; (load  "dev-java.el")       ;; settings for java development
 ;; (load  "productivity.el")   ;; org-mode and productivity tools
 ;; (loadx "emacs-custom.el")   ;; load emacs customizations
 ;; (loadx "post-init.el")      ;; load custom post configuration if present
+(load "lsp.el")
 (put 'upcase-region 'disabled nil)
 (put 'downcase-region 'disabled nil)
 (put 'magit-edit-line-commit 'disabled nil)
