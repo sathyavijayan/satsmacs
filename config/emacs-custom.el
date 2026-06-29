@@ -3,9 +3,8 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(org-agenda-files
-   '("/Users/sats/org/.TODO.org" "/Users/sats/org/canoo.org"
-     "/Users/sats/org/personal.org" "/Users/sats/org/sthaa.org")))
+ '(package-vc-selected-packages
+   '((restclient :url "https://github.com/emacsorphanage/restclient.git"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.

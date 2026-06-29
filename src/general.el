@@ -256,11 +256,16 @@
   :bind (("M-y" . helm-show-kill-ring)
          ("C-x b" . helm-buffers-list)))
 
-(use-package helm-descbinds
-  :init (helm-descbinds-mode 1))
-
 (use-package which-key
   :init (which-key-mode))
+
+;; (use-package keycast
+;;   :ensure t
+;;   :config
+;;   (keycast-mode))
+
+(use-package helm-descbinds
+  :init (helm-descbinds-mode 1))
 
 (key-chord-define-global "FF" 'projectile-find-file)
 (key-chord-define-global "PP" 'projectile-switch-project)

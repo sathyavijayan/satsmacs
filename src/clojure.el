@@ -248,12 +248,9 @@
 ;; Hack for cider-popup eval inspired by
 ;; from: https://github.com/clojure-emacs/cider/issues/2580#issuecomment-606708789
 ;;
-(defun cider-popup-eval-handler (&optional buffer bounds source-buffer)
-  "Make a handler for printing evaluation results in popup BUFFER,
-BOUNDS representing the buffer bounds of the evaled input,
-and SOURCE-BUFFER the original buffer
-
-This is used by pretty-printing commands."
+(defun cider-popup-eval-handler (&optional buffer _bounds _source-buffer)
+  "Make a handler for printing evaluation results in popup BUFFER.
+   This is used by pretty-printing commands."
   ;; NOTE: cider-eval-register behavior is not implemented here for performance reasons.
   ;; See https://github.com/clojure-emacs/cider/pull/3162
   (let ((chosen-buffer (or buffer (current-buffer))))

@@ -109,3 +109,19 @@
 (put 'upcase-region 'disabled nil)
 (put 'downcase-region 'disabled nil)
 (put 'magit-edit-line-commit 'disabled nil)
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;                                                                            ;;
+;;                           ----==| W S L |==----                            ;;
+;;                                                                            ;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defun running-in-wsl-p ()
+  "Return t if Emacs is running inside WSL/WSL2"
+  (and (eq system-type 'gnu/linux)
+       (with-temp-buffer
+         (insert-file-contents-literally "/proc/version")
+         (goto-char (point-min))
+         (when (re-search-forward "microsoft" nil t)
+           t))))
+
+(when (running-in-wsl-p) (load "wsl.el"))

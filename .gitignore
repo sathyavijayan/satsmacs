@@ -24,3 +24,5 @@ projectile-bookmarks.eld
 /*.cache
 
 straight/
+/network-security.data
+/projects

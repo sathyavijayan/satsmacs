@@ -67,6 +67,7 @@
 
 
 (use-package helm-ag
+  :ensure nil
   :custom
   (helm-ag-base-command "ag --nocolor --nogroup --ignore-case --ignore-dir target")
   (helm-ag-command-option "") ;;--all-text not working in conjuction with --ignore-dir
@@ -240,9 +241,10 @@
 ;;                                                                            ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(use-package restclient)
-
-;;
+(use-package restclient
+  :vc (restclient :url "https://github.com/emacsorphanage/restclient.git")
+  :commands (restclient-mode))
+                                        ;
 ;; restclient company--auto-completion
 ;;
 (use-package company-restclient
@@ -251,6 +253,11 @@
   (setq auto-mode-alist
         (append '(("\\.rest\\'" . restclient-mode)) auto-mode-alist)))
 
+(unless (package-installed-p 'hurl-mode)
+  (package-vc-install "https://github.com/JasZhe/hurl-mode")
+ )
+
+(use-package hurl-mode :mode "\\.hurl\\'")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;                                                                            ;;
@@ -317,7 +324,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (use-package ob-mermaid
   :init
-  (setq ob-mermaid-cli-path "/Users/sats/.nvm/versions/node/v17.6.0/bin/mmdc"))
+  (setq ob-mermaid-cli-path (executable-find "mmdc"))
+  ;;(setq ob-mermaid-cli-path "/Users/sats/.nvm/versions/node/v17.6.0/bin/mmdc")
+  )
 
 (use-package ob-ipython)
 
