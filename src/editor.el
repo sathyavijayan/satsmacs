@@ -187,3 +187,25 @@
 
 (key-chord-define-global "ZZ" 'window-toggle-zoom)
 (global-set-key (kbd "s-<return>") 'window-toggle-zoom)
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;                                                                            ;;
+;;                         ----==| L I S P Y |==----                          ;;
+;;                                                                            ;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(use-package iedit
+  :ensure t
+  :vc (:url "https://github.com/victorhge/iedit.git"))
+
+(use-package lispy
+  :vc (:url "https://github.com/abo-abo/lispy.git")
+  :hook ((emacs-lisp-mode
+          lisp-interaction-mode
+          clojure-mode
+          scheme-mode
+          lisp-mode)
+         . lispy-mode)
+  :config
+  (setq lispy-compat
+        '(edebug cider magit-blame-mode god-mode macrostep)))

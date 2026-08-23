@@ -24,5 +24,8 @@ projectile-bookmarks.eld
 /*.cache
 
 straight/
+<<<<<<< HEAD
 /network-security.data
+=======
+>>>>>>> 12b1c3c (add lispy)
 /projects
