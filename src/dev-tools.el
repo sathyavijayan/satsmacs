@@ -109,14 +109,6 @@
                                  "Find ag on project."
                                  (call-interactively 'helm-projectile-ag))
 
-;;
-;; Better bullets
-;;
-(use-package org-bullets
-  :hook (org-mode . org-bullets-mode)
-  :custom
-  (org-bullets-bullet-list '("◉" "○" "●" "○" "●" "○" "●")))
-
 
 (setq org-todo-keywords
     '((sequence "TODO(t)" "DOING(d)" "|" "DONE(f)")))
@@ -322,7 +314,16 @@
   ;;(setq ob-mermaid-cli-path "/Users/sats/.nvm/versions/node/v17.6.0/bin/mmdc")
   )
 
-(use-package ob-ipython)
+(defun satsmacs-org-configure-kernels ()
+  "Discover kernels only when the current environment provides Jupyter."
+  (when (and ob-ipython-command (executable-find ob-ipython-command))
+    (ob-ipython-auto-configure-kernels)))
+
+(use-package ob-ipython
+  :config
+  ;; A Homebrew daemon can start without Jupyter on its PATH.
+  (remove-hook 'org-mode-hook #'ob-ipython-auto-configure-kernels)
+  (add-hook 'org-mode-hook #'satsmacs-org-configure-kernels))
 
 ;; FIXME: this is causing issues with emacs 31
 ;; emacs 31 Shortdoc f function 'f-older-p': bad keyword ':noeval'

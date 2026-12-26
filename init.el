@@ -95,7 +95,7 @@
 (load    "web.el")               ;; web settings
 (load    "erl.el")               ;; erlang settings !
 (load    "clockify.el")          ;; custom time reporting !
-(load    "nano-org-wip.el")      ;; some beautification of org mode
+(load    "org-style.el")         ;; Org presentation
 (load    "py.el")                ;; Nagin !
 (load    "llm.el")               ;; llm tools !
 (load    "rust.el")               ;; llm tools !
