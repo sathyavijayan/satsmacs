@@ -253,12 +253,6 @@
   (setq auto-mode-alist
         (append '(("\\.rest\\'" . restclient-mode)) auto-mode-alist)))
 
-(unless (package-installed-p 'hurl-mode)
-  (package-vc-install "https://github.com/JasZhe/hurl-mode")
- )
-
-(use-package hurl-mode :mode "\\.hurl\\'")
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;                                                                            ;;
 ;;                       ----==| G R A P H Q L |==----                        ;;

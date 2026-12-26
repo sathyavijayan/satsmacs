@@ -208,4 +208,5 @@
          . lispy-mode)
   :config
   (setq lispy-compat
-        '(edebug cider magit-blame-mode god-mode macrostep)))
+        '(edebug cider magit-blame-mode god-mode macrostep))
+  (lispy-define-key lispy-mode-map "p" 'cider-pprint-eval-last-sexp))
